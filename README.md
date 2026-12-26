@@ -37,7 +37,9 @@ tagged as proofs. Problems that a contest reused across rounds
   solution PDF at the right page, notes, a star, similar problems, and the rest of the same paper. A banner under
   the title shows your record with the problem: new, opened before, solved (when, and whether on the first try),
   got wrong, or answer revealed, plus a short history of your results (each attempt keeps its last 200 in `h`).
-  **Clear result** in the banner forgets them; the star and note stay.
+  **Clear result** in the banner forgets them; the star and note stay. You can also mark a problem yourself as
+  solved, missed or revealed. **Mark as revealed** doesn't show the answer, and it replaces an earlier solved or
+  missed result (its time is kept in `rv`); opening the answer or a solution never does.
 - **Practice**: endless mode, one problem after another. Pick topics, sub-topics, contests and a difficulty
   range, then check each answer and press Enter for the next. "Adapt to me" raises the target difficulty by 1
   after a first-try solve and lowers it by 1 after a miss. You can retry a wrong answer, give up, or skip. The live

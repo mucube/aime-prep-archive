@@ -58,6 +58,7 @@
       if (v.star) c.star = 1;
       if (v.note) c.note = String(v.note).slice(0, 2000);
       if (v.solvedAt) c.solvedAt = v.solvedAt;
+      if (v.rv) c.rv = v.rv;
       if (v.first) c.first = v.first;
       if (v.h && v.h.length) c.h = v.h;
       a[id] = c;

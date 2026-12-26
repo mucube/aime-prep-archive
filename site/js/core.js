@@ -131,6 +131,9 @@
     }
     return [...seen.values()].sort((p, q) => p[0] - q[0]).slice(-HIST_MAX);
   };
+  // "Mark as revealed" stores its time as rv. Unlike opening the answer, it replaces solved / missed,
+  // until a right or wrong answer is logged after it. Same rules as the server (lib/progress.js).
+  const lastJudged = (h) => (h || []).reduce((t, e) => (e[1] === 'r' ? t : Math.max(t, e[0])), 0);
   // Combine two copies of one attempt (this browser's and another device's). Same rules as the
   // server (lib/progress.js): the newer copy's fields win, except that opening a problem never hides a
   // result recorded elsewhere, the more recent result decides solved / missed, and the counts, first
@@ -153,6 +156,8 @@
     if (mine.first || v.first) out.first = minPos(mine.first, v.first);
     if (mine.solvedAt || v.solvedAt) out.solvedAt = minPos(mine.solvedAt, v.solvedAt);
     if (mine.h || v.h) out.h = App.mergeHist(mine.h, v.h);
+    if (mine.rv || v.rv) out.rv = Math.max(mine.rv || 0, v.rv || 0);
+    if (out.rv > lastJudged(out.h)) out.s = 'r';
     return out;
   };
 
@@ -173,6 +178,7 @@
     if (h.length ? h.length === old.length : (!a.s || a.s === 'v') && !a.n && !a.solvedAt && !old.length) return a;
     const out = Object.assign({}, a, { s: 'v' });
     delete out.h; delete out.n; delete out.solvedAt; delete out.lastTime;
+    if (!(out.rv > time)) delete out.rv;
     if (h.length) {
       const solve = h.find((e) => e[1] === 'c');
       const n = h.filter((e) => e[1] !== 'r').length;
@@ -180,6 +186,7 @@
       out.s = solve ? 'c' : n ? 'w' : 'r';
       if (n) out.n = n;
       if (solve) out.solvedAt = solve[0];
+      if (out.rv > lastJudged(h)) out.s = 'r';
     }
     return out;
   };
@@ -226,6 +233,12 @@
     Object.assign(a, extra || {});
     state.attempts[id] = a;
     App.save();
+    return a;
+  };
+  App.markRevealed = function (id) {
+    const a = App.record(id, 'r');
+    a.s = 'r';
+    a.rv = a.h[a.h.length - 1][0];
     return a;
   };
   App.setStar = function (id, on) {

@@ -32,6 +32,7 @@ export function clean(body) {
       if (a.star) c.star = 1;
       if (a.note) c.note = String(a.note).slice(0, 2000);
       if (a.solvedAt) c.solvedAt = +a.solvedAt || 0;
+      if (a.rv) c.rv = +a.rv || 0;
       if (a.lastTime) c.lastTime = +a.lastTime || 0;
       if (Array.isArray(a.h)) {
         const h = a.h.filter((e) => Array.isArray(e) && +e[0] > 0 && HIST_CODES.includes(e[1]))
@@ -71,6 +72,10 @@ export function mergeHist(x, y) {
   return [...seen.values()].sort((p, q) => p[0] - q[0]).slice(-HIST_MAX);
 }
 
+// "Mark as revealed" stores its time as rv. Unlike opening the answer, it replaces solved / missed,
+// until a right or wrong answer is logged after it. Same as js/core.js.
+const lastJudged = (h) => (h || []).reduce((t, e) => (e[1] === 'r' ? t : Math.max(t, e[0])), 0);
+
 // One problem's attempt from two places (same as App.mergeAttempt in js/core.js): the newer copy's
 // fields win, except that a mere view never hides a result, the more recent result decides
 // solved / missed (a reveal never replaces either), and counts, first dates and logs are combined.
@@ -92,6 +97,8 @@ export function mergeAttempt(mine, v) {
   if (mine.first || v.first) out.first = minPos(mine.first, v.first);
   if (mine.solvedAt || v.solvedAt) out.solvedAt = minPos(mine.solvedAt, v.solvedAt);
   if (mine.h || v.h) out.h = mergeHist(mine.h, v.h);
+  if (mine.rv || v.rv) out.rv = Math.max(mine.rv || 0, v.rv || 0);
+  if (out.rv > lastJudged(out.h)) out.s = 'r';
   return out;
 }
 
@@ -104,6 +111,7 @@ export function scrubAttempt(a, time) {
   if (h.length ? h.length === old.length : (!a.s || a.s === 'v') && !a.n && !a.solvedAt && !old.length) return a;
   const out = { ...a, s: 'v' };
   delete out.h; delete out.n; delete out.solvedAt; delete out.lastTime;
+  if (!(out.rv > time)) delete out.rv;
   if (h.length) {
     const solve = h.find((e) => e[1] === 'c');
     const n = h.filter((e) => e[1] !== 'r').length;
@@ -111,6 +119,7 @@ export function scrubAttempt(a, time) {
     out.s = solve ? 'c' : n ? 'w' : 'r';
     if (n) out.n = n;
     if (solve) out.solvedAt = solve[0];
+    if (out.rv > lastJudged(h)) out.s = 'r';
   }
   return out;
 }

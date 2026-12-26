@@ -284,6 +284,7 @@
               <span class="hint">Mark it yourself:</span>
               <button class="btn sm" id="markC">✓ I solved it</button>
               <button class="btn sm" id="markW">✗ I missed it</button>
+              <button class="btn sm" id="markR" title="Record that you saw the answer, without showing it here">? Mark as revealed</button>
               <span class="spacer"></span>
               <span id="attInfo" class="hint">${attInfo(a)}</span>
             </div>
@@ -418,6 +419,7 @@
       refreshAtt();
       App.toast('Marked as missed. It will show up under "Missed / revealed".');
     });
+    $('#markR', el).addEventListener('click', () => { App.markRevealed(p.i); unjudged = ''; refreshAtt(); App.toast('Marked as revealed'); });
     $('#starBtn', el).addEventListener('click', () => {
       const on = !(App.att(p.i) && App.att(p.i).star);
       App.setStar(p.i, on);
@@ -491,8 +493,9 @@
       bits.push(count('c') ? 'marked as missed after solving it' : 'not solved yet');
       if (lastOf('r') > lastOf('w')) bits.push('then looked at the answer');
     } else if (s === 'r') {
-      cls = 'warn'; icon = '?'; head = 'You looked at the answer without solving it';
+      cls = 'warn'; icon = '?'; head = count('c') ? 'You marked this as revealed' : 'You looked at the answer without solving it';
       if (lastOf('r')) bits.push(day(lastOf('r')));
+      if (count('c')) bits.push('solved it before that');
     } else if (seenBefore) {
       cls = 'plain'; icon = '·'; head = "You opened this before but didn't answer it";
       bits.push('first opened ' + day(a.first));
